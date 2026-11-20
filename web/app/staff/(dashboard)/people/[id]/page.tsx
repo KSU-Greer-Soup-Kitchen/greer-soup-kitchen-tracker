@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hours, money, shortDate } from "../../../../../lib/format";
-import { AVAILABILITY, CONTACT_PREFS, GIVING_FREQUENCY, labelFor, SKILLS, VOLUNTEER_PROGRAMS } from "../../../../../lib/options";
+import { arrivalLabel, AVAILABILITY, CONTACT_PREFS, GIVING_FREQUENCY, labelFor, SKILLS, VOLUNTEER_PROGRAMS } from "../../../../../lib/options";
 import { fullName, getPerson } from "../../../../../lib/staff-data";
 import { needLabel, PaidWith, StatusPill, Tribute } from "../../bits";
 import { PersonForm } from "../../StaffForms";
@@ -82,7 +82,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                     <dt>Weekend dates</dt>
                     <dd>
                       {bookings
-                        .map((b) => `${shortDate(b.day)}${b.group_name ? `: ${b.group_name}` : ""}${b.group_size ? ` (${b.group_size} people)` : ""}`)
+                        .map((b) => `${shortDate(b.day)}${b.group_name ? `: ${b.group_name}` : ""}${b.group_size ? ` (${b.group_size} people)` : ""}${b.arrival_time ? `, arriving ${arrivalLabel(b.arrival_time)}` : ""}`)
                         .join("; ")}
                     </dd>
                   </>

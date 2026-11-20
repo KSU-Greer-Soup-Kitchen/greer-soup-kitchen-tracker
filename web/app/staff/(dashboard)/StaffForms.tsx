@@ -3,10 +3,11 @@
 // Staff forms: record a gift, log hours, update a request / application / message, edit contact details.
 
 import { useActionState, useEffect, useState } from "react";
-import { AGE_GROUPS, MANUAL_PAYMENT_METHODS, REQUEST_STATUS, type Option } from "../../../lib/options";
+import { AGE_GROUPS, MANUAL_PAYMENT_METHODS, NEED_PROGRAMS, REQUEST_STATUS, type Option } from "../../../lib/options";
+import type { Need } from "../../../lib/supabase";
 import { initialFormState, type FormState } from "../../../lib/validate";
-import { addGift, logHours, updateMessage, updatePerson, updateRequest, updateStepApplication } from "../actions";
-import { ErrorSummary, SelectField, SubmitButton, TextField } from "../../components/fields";
+import { addGift, addNeed, deleteNeed, logHours, setNeedUrgent, updateMessage, updateNeed, updatePerson, updateRequest, updateStepApplication } from "../actions";
+import { ChoiceField, ErrorSummary, SelectField, SubmitButton, TextField } from "../../components/fields";
 
 type PersonChoice = { id: string; label: string };
 
@@ -202,5 +203,91 @@ export function PrintButton() {
     <button type="button" className="button button-secondary" onClick={() => window.print()}>
       Print
     </button>
+  );
+}
+
+// Add an item to the "Items we need" list
+export function AddNeedForm() {
+  const [state, action, pending] = useActionState(addNeed, initialFormState);
+  // After saving, keep the program picked so staff can add several items in a row
+  const [program, setProgram] = useState("");
+  const values = state.status === "error" ? state.values : { program };
+  const f = { errors: state.errors, values };
+  return (
+    <form action={action} noValidate key={state.attempt}>
+      <Saved state={state} text="Item added. It now shows on the website." />
+      <ErrorSummary state={state} />
+      <SelectField name="program" label="Which program needs it?" options={NEED_PROGRAMS} onChange={setProgram} {...f} />
+      <TextField name="item" label="Item" hint={`For example, "Canned green beans" or "Men's socks, size large".`} {...f} />
+      <ChoiceField name="urgent" label="Most needed?" options={[{ value: "yes", label: "Yes, show it first with a \"Most needed\" tag" }]} many optional {...f} />
+      <SubmitButton pending={pending} pendingText="Saving...">
+        Add item
+      </SubmitButton>
+    </form>
+  );
+}
+
+// One item on the staff "Items we need" page: Most needed, Edit, Remove.
+// Edit opens a small form under the item to change its wording or program.
+export function NeedRow({ need }: { need: Need }) {
+  const [editing, setEditing] = useState(false);
+  const [state, action, pending] = useActionState(updateNeed, initialFormState);
+  const idSuffix = `-${need.id}`;
+
+  // Close the form once it saves; the page then shows the new wording
+  useEffect(() => {
+    if (state.status === "success") setEditing(false);
+  }, [state.status, state.attempt]);
+
+  const values = state.status === "error" ? state.values : { program: need.program, item: need.item };
+  return (
+    <div className="needs-row">
+      <span>
+        {need.item}
+        {need.urgent && <span className="most-needed">Most needed</span>}
+      </span>
+      <div className="button-row">
+        <form action={setNeedUrgent}>
+          <input type="hidden" name="id" value={need.id} />
+          <input type="hidden" name="urgent" value={need.urgent ? "false" : "true"} />
+          <button type="submit" className="button button-small button-secondary">
+            {need.urgent ? "Not most needed" : "Mark most needed"}
+          </button>
+        </form>
+        <button
+          type="button"
+          className="button button-small button-secondary"
+          aria-expanded={editing}
+          aria-controls={`edit${idSuffix}`}
+          onClick={() => setEditing(!editing)}
+        >
+          {editing ? "Close" : "Edit"}
+        </button>
+        <ConfirmButton action={deleteNeed} fields={{ id: need.id }} question={`Take "${need.item}" off the list?`}>
+          Remove
+        </ConfirmButton>
+      </div>
+
+      {editing && (
+        <form action={action} noValidate className="needs-edit" id={`edit${idSuffix}`} key={state.attempt}>
+          <input type="hidden" name="id" value={need.id} />
+          {state.errors.form && (
+            <p className="alert alert-error" role="alert">
+              {state.errors.form}
+            </p>
+          )}
+          <TextField name="item" label="Item" errors={state.errors} values={values} idSuffix={idSuffix} />
+          <SelectField name="program" label="Which program needs it?" options={NEED_PROGRAMS} errors={state.errors} values={values} idSuffix={idSuffix} />
+          <div className="button-row">
+            <button type="submit" className="button" disabled={pending}>
+              {pending ? "Saving..." : "Save changes"}
+            </button>
+            <button type="button" className="button button-secondary" onClick={() => setEditing(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }

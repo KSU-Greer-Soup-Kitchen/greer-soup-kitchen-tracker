@@ -1,5 +1,5 @@
 // Emails each new form to the person in charge of it
-import { labelFor, NEEDS, VOLUNTEER_PROGRAMS, AVAILABILITY, SKILLS, GIVING_FREQUENCY, CONTACT_TOPICS } from "./options";
+import { arrivalLabel, labelFor, NEED_LABELS, VOLUNTEER_PROGRAMS, AVAILABILITY, SKILLS, GIVING_FREQUENCY, CONTACT_TOPICS } from "./options";
 import type { StepInput } from "./step";
 import type { ContactInput, DonorInput, HelpInput, VolunteerInput } from "./validate";
 
@@ -26,6 +26,7 @@ export function volunteerEmail(v: VolunteerInput): Email {
         ["Volunteering for", program],
         ["Group", v.groupName],
         ["Weekend date", v.weekendDate],
+        ["Arriving at", arrivalLabel(v.arrivalTime)],
         ["Group size", v.groupSize],
         ["Email", v.email],
         ["Phone", v.phone],
@@ -37,7 +38,7 @@ export function volunteerEmail(v: VolunteerInput): Email {
 }
 
 export function helpEmail(h: HelpInput): Email {
-  const need = labelFor(NEEDS, h.need);
+  const need = labelFor(NEED_LABELS, h.need);
   return {
     route: `help_${h.need}`,
     subject: `New help request: ${need}`,

@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff, signIn, signOut } from "../../lib/auth";
-import { AGE_GROUPS, MANUAL_PAYMENT_METHODS, REQUEST_STATUS } from "../../lib/options";
+import { AGE_GROUPS, MANUAL_PAYMENT_METHODS, NEED_PROGRAMS, REQUEST_STATUS } from "../../lib/options";
 import { db } from "../../lib/supabase";
 import { formValues, type FieldErrors, type FormState } from "../../lib/validate";
 
@@ -224,6 +224,68 @@ export async function deleteStepApplication(form: FormData): Promise<void> {
   if (error) throw new Error(error.message);
   revalidatePath("/staff", "layout");
   redirect("/staff/step");
+}
+
+// ---------- Items we need ----------
+// The wish list on the public Needs page and home page
+
+export async function addNeed(prev: FormState, form: FormData): Promise<FormState> {
+  await requireStaff();
+  const program = text(form, "program");
+  const item = text(form, "item", 200);
+  const errors: FieldErrors = {};
+  if (!NEED_PROGRAMS.some((p) => p.value === program)) errors.program = "Choose Soup Kitchen or STEP";
+  if (!item) errors.item = "Type the item, like \"Canned green beans\"";
+  if (Object.keys(errors).length) return failed(form, prev, errors);
+
+  const { error } = await db()
+    .from("current_needs")
+    .insert({ program, item, urgent: form.get("urgent") === "yes" });
+  if (error) {
+    console.error("Add need:", error.message);
+    return failed(form, prev, SAVE_FAILED);
+  }
+  return done(prev);
+}
+
+// Fix an item's wording, or move it to the other program
+export async function updateNeed(prev: FormState, form: FormData): Promise<FormState> {
+  await requireStaff();
+  const id = text(form, "id");
+  const program = text(form, "program");
+  const item = text(form, "item", 200);
+  const errors: FieldErrors = {};
+  if (!UUID.test(id)) errors.form = "This item could not be found. Reload the page and try again.";
+  if (!NEED_PROGRAMS.some((p) => p.value === program)) errors.program = "Choose Soup Kitchen or STEP";
+  if (!item) errors.item = "Type the item, like \"Canned green beans\"";
+  if (Object.keys(errors).length) return failed(form, prev, errors);
+
+  const { data, error } = await db().from("current_needs").update({ program, item }).eq("id", id).select("id");
+  if (error) {
+    console.error("Update need:", error.message);
+    return failed(form, prev, SAVE_FAILED);
+  }
+  // Someone else may have removed it in the meantime
+  if (!data?.length) return failed(form, prev, { form: "This item was already removed. Reload the page to see the list." });
+  return done(prev);
+}
+
+export async function setNeedUrgent(form: FormData): Promise<void> {
+  await requireStaff();
+  const id = text(form, "id");
+  if (!UUID.test(id)) return;
+  const { error } = await db().from("current_needs").update({ urgent: text(form, "urgent") === "true" }).eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/staff", "layout");
+}
+
+export async function deleteNeed(form: FormData): Promise<void> {
+  await requireStaff();
+  const id = text(form, "id");
+  if (!UUID.test(id)) return;
+  const { error } = await db().from("current_needs").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/staff", "layout");
 }
 
 // ---------- People ----------

@@ -177,7 +177,7 @@ export async function listDonors(): Promise<DonorRow[]> {
 }
 
 // A weekend date a volunteer group booked
-export type WeekendBooking = { day: string; group_name: string | null; group_size: number | null; booked_person_id: string };
+export type WeekendBooking = { day: string; group_name: string | null; group_size: number | null; arrival_time: string | null; booked_person_id: string };
 
 export type VolunteerRow = Volunteer & {
   hoursThisMonth: number;
@@ -192,7 +192,7 @@ export async function listVolunteers(): Promise<VolunteerRow[]> {
   const [vols, shifts, booked] = await Promise.all([
     db().from("volunteers").select("*, people(*)").order("created_at", { ascending: false }),
     db().from("volunteer_shifts").select("person_id, hours, shift_date"),
-    db().from("weekend_dates").select("day, group_name, group_size, booked_person_id").not("booked_person_id", "is", null).gte("day", today()).order("day"),
+    db().from("weekend_dates").select("day, group_name, group_size, arrival_time, booked_person_id").not("booked_person_id", "is", null).gte("day", today()).order("day"),
   ]);
   const allShifts = check(shifts) as Pick<Shift, "person_id" | "hours" | "shift_date">[];
   const bookings = check(booked) as WeekendBooking[];
@@ -274,7 +274,7 @@ export async function getPerson(id: string) {
     db().from("donations").select("*").eq("person_id", id).order("donated_at", { ascending: false }),
     db().from("volunteer_shifts").select("*").eq("person_id", id).order("shift_date", { ascending: false }),
     db().from("assistance_requests").select("*").eq("person_id", id).order("created_at", { ascending: false }),
-    db().from("weekend_dates").select("day, group_name, group_size, booked_person_id").eq("booked_person_id", id).order("day", { ascending: false }),
+    db().from("weekend_dates").select("day, group_name, group_size, arrival_time, booked_person_id").eq("booked_person_id", id).order("day", { ascending: false }),
   ]);
   return {
     person,

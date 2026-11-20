@@ -65,6 +65,7 @@ export async function saveVolunteer(v: VolunteerInput): Promise<void> {
     p_weekend_date: v.weekendDate || null,
     p_group_name: v.groupName || null,
     p_group_size: v.groupSize,
+    p_arrival_time: v.arrivalTime || null,
   });
   if (error?.message.includes("date_taken")) throw new DateTakenError();
   if (error) throw new Error(`Could not save volunteer: ${error.message}`);
@@ -137,4 +138,21 @@ export async function findRecipient(route: string): Promise<string | null> {
   if (error) throw new Error(`Could not look up who gets this form: ${error.message}`);
   const email = (data as { email: string | null } | null)?.email?.trim();
   return email || null;
+}
+
+// ---------- Items we need ----------
+
+export type Need = { id: string; program: "kitchen" | "step"; item: string; urgent: boolean };
+
+// The donation wish list, split by program. Most needed first, then oldest first.
+// Safe to show on public pages: it holds item names only, nothing about people.
+export async function listNeeds(): Promise<{ kitchen: Need[]; step: Need[] }> {
+  const { data, error } = await db()
+    .from("current_needs")
+    .select("id, program, item, urgent")
+    .order("urgent", { ascending: false })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Could not load the needs list: ${error.message}`);
+  const all = (data as Need[] | null) ?? [];
+  return { kitchen: all.filter((n) => n.program === "kitchen"), step: all.filter((n) => n.program === "step") };
 }

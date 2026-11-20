@@ -1,8 +1,21 @@
 import Link from "next/link";
+import { listNeeds, type Need } from "../lib/supabase";
 import { Icon } from "./components/Icon";
+import { NeedsLists } from "./components/NeedsLists";
 import { PublicPage } from "./components/SiteChrome";
 
-export default function HomePage() {
+// The "Items we need" section changes whenever staff update it
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  // If the list can't load, the home page still shows, just without that section
+  let needs: { kitchen: Need[]; step: Need[] } | null = null;
+  try {
+    needs = await listNeeds();
+  } catch (err) {
+    console.error("Home page needs list:", err instanceof Error ? err.message : err);
+  }
+
   return (
     <PublicPage current="/">
       <section className="hero">
@@ -65,7 +78,8 @@ export default function HomePage() {
               <span className="eyebrow">Two-year program</span>
               <h3>Greer STEP</h3>
               <p>
-                Shelter to Empower People. Homeless families get a place to live and support with jobs, savings, and finding a home of their own.
+                Shelter to Empower People. Committed to delivering comprehensive support through transitional housing, dedicated case management,
+                financial literacy training, life skills education, and spiritual guidance.
               </p>
               <p>
                 <Link href="/step-application">Apply for the STEP family shelter</Link>
@@ -73,6 +87,20 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Shown only when staff have listed at least one item */}
+        {needs && needs.kitchen.length + needs.step.length > 0 && (
+          <section className="section" aria-labelledby="needs-heading">
+            <h2 id="needs-heading">Items we need right now</h2>
+            <p className="lead">You can also give food, clothes, and supplies. Here is what helps most.</p>
+            <NeedsLists needs={needs} limit={5} />
+            <p style={{ marginTop: "1.5rem" }}>
+              <Link className="button" href="/needs">
+                See the full list
+              </Link>
+            </p>
+          </section>
+        )}
 
         <section className="section" aria-labelledby="contact-heading">
           <h2 id="contact-heading">Visit or contact us</h2>

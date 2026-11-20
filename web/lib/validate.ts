@@ -2,7 +2,7 @@
 // Every error message says exactly what to do in plain words
 
 import { today } from "./format";
-import { AGE_GROUPS, AVAILABILITY, BEST_TIMES, CONTACT_PREFS, CONTACT_TOPICS, GIVING_FREQUENCY, HEARD_FROM, NEEDS, SKILLS, VOLUNTEER_PROGRAMS, type Option } from "./options";
+import { AGE_GROUPS, ARRIVAL_TIMES, AVAILABILITY, BEST_TIMES, CONTACT_PREFS, CONTACT_TOPICS, GIVING_FREQUENCY, HEARD_FROM, NEEDS, SKILLS, VOLUNTEER_PROGRAMS, type Option } from "./options";
 
 export type FieldErrors = Record<string, string>;
 
@@ -43,6 +43,8 @@ export type VolunteerInput = {
   program: string;
   // Weekend groups only (empty / null otherwise)
   weekendDate: string;
+  // "HH:MM", 24-hour
+  arrivalTime: string;
   groupName: string;
   groupSize: number | null;
   firstName: string;
@@ -63,6 +65,7 @@ export function readVolunteerForm(form: FormData, now = new Date()): { input: Vo
   const input: VolunteerInput = {
     program,
     weekendDate: isGroup ? text(form, "weekend_date", 10) : "",
+    arrivalTime: isGroup ? pickOne(form, "arrival_time", ARRIVAL_TIMES) : "",
     groupName: isGroup ? text(form, "group_name", 120) : "",
     groupSize: isGroup && sizeText ? Number(sizeText) : null,
     firstName: text(form, "first_name", 100),
@@ -90,6 +93,7 @@ export function readVolunteerForm(form: FormData, now = new Date()): { input: Vo
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.weekendDate) || input.weekendDate <= today(now)) {
       errors.weekend_date = "Choose one of the weekend dates listed";
     }
+    if (!input.arrivalTime) errors.arrival_time = "Choose about what time your group will arrive";
     if (input.groupSize !== null && !(Number.isInteger(input.groupSize) && input.groupSize >= 1 && input.groupSize <= 200)) {
       errors.group_size = "Enter how many people are coming, from 1 to 200";
     }

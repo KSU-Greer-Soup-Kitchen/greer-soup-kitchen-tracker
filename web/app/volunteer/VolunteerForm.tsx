@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { AGE_GROUPS, AVAILABILITY, SKILLS, VOLUNTEER_PROGRAMS, type Option } from "../../lib/options";
+import { AGE_GROUPS, ARRIVAL_TIMES, AVAILABILITY, SKILLS, VOLUNTEER_PROGRAMS, type Option } from "../../lib/options";
 import { initialFormState } from "../../lib/validate";
 import { submitVolunteerForm } from "../form-actions";
 import { ChoiceField, ErrorSummary, RobotTrap, SelectField, SubmitButton, SuccessPanel, TextField } from "../components/fields";
@@ -18,7 +18,8 @@ function dateLabel(day: string): string {
 }
 
 // weekendDates is null when the dates could not be loaded
-export function VolunteerForm({ weekendDates }: { weekendDates: string[] | null }) {
+// intro: the page heading and text. It is hidden once the form is sent, so only the thank-you shows.
+export function VolunteerForm({ weekendDates, intro }: { weekendDates: string[] | null; intro: React.ReactNode }) {
   const [state, action, pending] = useActionState(submitVolunteerForm, initialFormState);
   // Which choice is picked, so the weekend group questions show only when needed.
   // It lives outside the <form>, so it survives the form redrawing after a mistake.
@@ -39,7 +40,9 @@ export function VolunteerForm({ weekendDates }: { weekendDates: string[] | null 
   const dateOptions: Option[] = (weekendDates ?? []).map((d) => ({ value: d, label: dateLabel(d) }));
   const f = { errors: state.errors, values: state.values };
   return (
-    // The key makes the form redraw with what the person typed after a mistake
+    <>
+    {intro}
+    {/* The key makes the form redraw with what the person typed after a mistake */}
     <form className="form-card" action={action} noValidate key={state.attempt}>
       <ErrorSummary state={state} />
       <RobotTrap />
@@ -59,6 +62,14 @@ export function VolunteerForm({ weekendDates }: { weekendDates: string[] | null 
                 : "There are no open weekend dates right now. Please call us at 864-968-0323 to plan a group visit."}
             </p>
           )}
+          <SelectField
+            name="arrival_time"
+            label="About what time will your group arrive?"
+            hint="Your best guess is fine. We will confirm the time with you."
+            options={ARRIVAL_TIMES}
+            placeholder="Choose a time"
+            {...f}
+          />
           <TextField name="group_size" label="How many people are coming?" inputMode="numeric" optional {...f} />
         </>
       )}
@@ -96,5 +107,6 @@ export function VolunteerForm({ weekendDates }: { weekendDates: string[] | null 
 
       <SubmitButton pending={pending}>Send my sign-up</SubmitButton>
     </form>
+    </>
   );
 }

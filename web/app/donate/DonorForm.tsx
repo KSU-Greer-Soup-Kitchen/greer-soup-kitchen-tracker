@@ -11,7 +11,8 @@ const NEWSLETTER = [
   { value: "no", label: "No, thank you" },
 ];
 
-export function DonorForm({ giveOnline }: { giveOnline: React.ReactNode }) {
+// intro: the page heading and text. It is hidden once the form is sent, so only the thank-you shows.
+export function DonorForm({ giveOnline, intro }: { giveOnline: React.ReactNode; intro: React.ReactNode }) {
   const [state, action, pending] = useActionState(submitDonorForm, initialFormState);
   const [tribute, setTribute] = useState("");
   const shownTribute = tribute || (typeof state.values.tribute === "string" ? state.values.tribute : "");
@@ -30,6 +31,7 @@ export function DonorForm({ giveOnline }: { giveOnline: React.ReactNode }) {
   const f = { errors: state.errors, values: state.values };
   return (
     <>
+    {intro}
     <form className="form-card" action={action} noValidate key={state.attempt}>
       <ErrorSummary state={state} />
       <RobotTrap />

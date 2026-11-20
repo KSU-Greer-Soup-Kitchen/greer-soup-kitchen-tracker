@@ -60,10 +60,36 @@ export const TRIBUTE: Option[] = [
   { value: "memory", label: "In memory of someone" },
 ];
 
+// Choices on the Ask for Help form. "Food" was removed (they are not a food bank).
 export const NEEDS: Option[] = [
   { value: "housing", label: "Housing or shelter (STEP program)" },
-  { value: "food", label: "Food for my family" },
   { value: "other", label: "Something else" },
+];
+
+// For staff pages: also names older requests saved before "food" was removed
+export const NEED_LABELS: Option[] = [...NEEDS, { value: "food", label: "Food for my family" }];
+
+// What time a weekend group plans to arrive, every half hour from 7 AM to 5 PM.
+// Value is 24-hour "HH:MM" (saved as a time in the database).
+export const ARRIVAL_TIMES: Option[] = Array.from({ length: 21 }, (_, i) => {
+  const minutes = 7 * 60 + i * 30;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const value = `${String(h).padStart(2, "0")}:${m === 0 ? "00" : "30"}`;
+  const label = `${h > 12 ? h - 12 : h}:${m === 0 ? "00" : "30"} ${h >= 12 ? "PM" : "AM"}`;
+  return { value, label };
+});
+
+// "08:30:00" from the database -> "8:30 AM"
+export function arrivalLabel(time: string | null | undefined): string {
+  if (!time) return "";
+  return labelFor(ARRIVAL_TIMES, time.slice(0, 5));
+}
+
+// Which program an item on the "Items we need" list is for
+export const NEED_PROGRAMS: Option[] = [
+  { value: "kitchen", label: "Greer Soup Kitchen" },
+  { value: "step", label: "Greer STEP" },
 ];
 
 // What a contact form message is about. Each one goes to a different person (form_recipients in 0005).

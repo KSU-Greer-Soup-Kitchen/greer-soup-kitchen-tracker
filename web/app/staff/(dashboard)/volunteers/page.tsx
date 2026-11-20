@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { hours, shortDate, today } from "../../../../lib/format";
-import { AVAILABILITY, labelFor, SKILLS, VOLUNTEER_PROGRAMS } from "../../../../lib/options";
+import { arrivalLabel, AVAILABILITY, labelFor, SKILLS, VOLUNTEER_PROGRAMS } from "../../../../lib/options";
 import { fullName, listRecentShifts, listVolunteers } from "../../../../lib/staff-data";
 import { deleteShift, setVolunteerActive } from "../../actions";
 import { PageHead, PersonLink } from "../bits";
@@ -81,6 +81,7 @@ export default async function VolunteersPage({ searchParams }: { searchParams: P
                           {shortDate(b.day)}
                           {b.group_name && `: ${b.group_name}`}
                           {b.group_size && ` (${b.group_size} people)`}
+                          {b.arrival_time && `, arriving ${arrivalLabel(b.arrival_time)}`}
                         </div>
                       ))}
                     </td>

@@ -576,8 +576,9 @@ fieldset {
   border-radius: var(--radius);
   padding: 1.75rem;
 }
-.success-panel h2 {
+.success-panel h1 {
   color: var(--success);
+  font-size: 1.75rem;
 }
 
 .note {
@@ -588,6 +589,83 @@ fieldset {
 }
 .note p:last-child {
   margin-bottom: 0;
+}
+/* "Just need a meal?" on Get Help: bigger so the meal times stand out */
+.note-big {
+  background: var(--kitchen-bg);
+  padding: 1.4rem 1.6rem;
+}
+.note-big h2 {
+  color: var(--kitchen);
+  font-size: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+.note-big p {
+  font-size: 1.25rem;
+}
+
+/* Items we need: one list per program */
+.needs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+.needs-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.needs-list li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--wheat-mid);
+  font-size: 1.1rem;
+}
+.needs-list li:last-child {
+  border-bottom: 0;
+}
+.most-needed {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--warn);
+  background: var(--warn-bg);
+  border: 2px solid currentColor;
+  vertical-align: middle;
+}
+/* Staff list: item name on the left, buttons on the right */
+.needs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--wheat-mid);
+}
+.needs-row:last-child {
+  border-bottom: 0;
+}
+.needs-row .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* The Edit form opens on its own line under the item */
+.needs-edit {
+  flex-basis: 100%;
+  padding: 1rem 1.25rem;
+  background: var(--paper);
+  border: 2px solid var(--wheat-dark);
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 480px) {
+  .needs-edit {
+    padding: 0.75rem;
+  }
 }
 .alert {
   border-radius: var(--radius-sm);
@@ -1240,5 +1318,10 @@ details.drawer > .drawer-body {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Keep phone numbers on one line */
+a[href^="tel:"] {
   white-space: nowrap;
 }

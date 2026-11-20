@@ -17,9 +17,15 @@ export default async function VolunteerPage() {
   return (
     <PublicPage current="/volunteer">
       <div className="container narrow">
-        <h1>Volunteer sign-up</h1>
-        <p className="lead">Thank you for wanting to help. Fill out this form and someone from our team will contact you.</p>
-        <VolunteerForm weekendDates={weekendDates} />
+        <VolunteerForm
+          weekendDates={weekendDates}
+          intro={
+            <>
+              <h1>Volunteer sign-up</h1>
+              <p className="lead">Thank you for wanting to help. Fill out this form and someone from our team will contact you.</p>
+            </>
+          }
+        />
       </div>
     </PublicPage>
   );

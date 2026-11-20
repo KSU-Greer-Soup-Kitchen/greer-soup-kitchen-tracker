@@ -7,7 +7,8 @@ import { initialFormState } from "../../lib/validate";
 import { submitHelpForm } from "../form-actions";
 import { ErrorSummary, RobotTrap, SelectField, SubmitButton, SuccessPanel, TextField } from "../components/fields";
 
-export function HelpForm() {
+// intro: the page heading and text. It is hidden once the form is sent, so only the thank-you shows.
+export function HelpForm({ intro }: { intro: React.ReactNode }) {
   const [state, action, pending] = useActionState(submitHelpForm, initialFormState);
 
   if (state.status === "success") {
@@ -26,6 +27,8 @@ export function HelpForm() {
 
   const f = { errors: state.errors, values: state.values };
   return (
+    <>
+    {intro}
     <form className="form-card" action={action} noValidate key={state.attempt}>
       <ErrorSummary state={state} />
       <RobotTrap />
@@ -48,5 +51,6 @@ export function HelpForm() {
 
       <SubmitButton pending={pending}>Send my request</SubmitButton>
     </form>
+    </>
   );
 }

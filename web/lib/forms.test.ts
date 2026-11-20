@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toCsv } from "./csv";
 import { lastMonths, monthKey, monthStart } from "./format";
+import { ARRIVAL_TIMES, arrivalLabel } from "./options";
 import { buildReports } from "./reports";
 import { secondsLeft } from "./session";
 import { readDonorForm, readHelpForm, readVolunteerForm } from "./validate";
@@ -44,9 +45,51 @@ describe("donor form", () => {
 
 describe("help form", () => {
   it("needs a phone or an email, not both", () => {
-    const base = { first_name: "C", last_name: "D", need: "food" };
+    const base = { first_name: "C", last_name: "D", need: "other" };
     expect(readHelpForm(form(base)).errors.phone).toMatch(/phone number or an email/);
     expect(readHelpForm(form({ ...base, phone: "864-555-0101" })).errors).toEqual({});
+  });
+
+  it("no longer offers food (they are not a food bank)", () => {
+    const r = readHelpForm(form({ first_name: "C", last_name: "D", need: "food", phone: "864-555-0101" }));
+    expect(r.errors.need).toBeDefined();
+  });
+});
+
+describe("weekend group arrival time", () => {
+  const group = {
+    program: "weekend_group",
+    group_name: "First Baptist Youth",
+    weekend_date: "2026-12-05",
+    first_name: "Ann",
+    last_name: "Lee",
+    email: "ann@example.com",
+    phone: "864-555-0101",
+  };
+  const now = new Date("2026-11-10T12:00:00Z");
+
+  it("asks groups what time they will arrive", () => {
+    expect(readVolunteerForm(form(group), now).errors.arrival_time).toMatch(/what time/);
+  });
+
+  it("keeps a listed time and refuses a made-up one", () => {
+    const ok = readVolunteerForm(form({ ...group, arrival_time: "08:30" }), now);
+    expect(ok.errors).toEqual({});
+    expect(ok.input.arrivalTime).toBe("08:30");
+    expect(readVolunteerForm(form({ ...group, arrival_time: "03:15" }), now).errors.arrival_time).toBeDefined();
+  });
+
+  it("ignores an arrival time from weekday volunteers", () => {
+    const r = readVolunteerForm(form({ program: "weekday", first_name: "A", last_name: "B", email: "a@b.co", phone: "864-555-0101", availability: "weekday-morning", arrival_time: "08:30" }), now);
+    expect(r.errors).toEqual({});
+    expect(r.input.arrivalTime).toBe("");
+  });
+
+  it("shows times the way people say them", () => {
+    expect(ARRIVAL_TIMES[0]).toEqual({ value: "07:00", label: "7:00 AM" });
+    expect(ARRIVAL_TIMES.at(-1)).toEqual({ value: "17:00", label: "5:00 PM" });
+    expect(arrivalLabel("12:30:00")).toBe("12:30 PM");
+    expect(arrivalLabel(null)).toBe("");
   });
 });
 

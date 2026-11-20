@@ -221,7 +221,7 @@ export function SuccessPanel({ title, children }: { title: string; children: Rea
   }, []);
   return (
     <div className="success-panel" ref={ref} tabIndex={-1} role="status">
-      <h2>{title}</h2>
+      <h1>{title}</h1>
       {children}
     </div>
   );

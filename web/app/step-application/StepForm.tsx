@@ -57,7 +57,8 @@ function Questions({ fields, each, n, f }: { fields: StepField[]; each?: "adult"
   return <>{out}</>;
 }
 
-export function StepForm() {
+// intro: the page heading and text. It is hidden once the form is sent, so only the thank-you shows.
+export function StepForm({ intro }: { intro: React.ReactNode }) {
   const [state, action, pending] = useActionState(submitStepApplication, initialFormState);
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
@@ -76,6 +77,8 @@ export function StepForm() {
   const total = STEP_SECTIONS.length;
 
   return (
+    <>
+    {intro}
     <form className="form-card" action={action} noValidate key={state.attempt}>
       <ErrorSummary state={state} />
       <RobotTrap />
@@ -141,5 +144,6 @@ export function StepForm() {
 
       <SubmitButton pending={pending}>Send my application</SubmitButton>
     </form>
+    </>
   );
 }

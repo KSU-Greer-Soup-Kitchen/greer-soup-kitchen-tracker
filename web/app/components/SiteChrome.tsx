@@ -6,6 +6,7 @@ const LINKS = [
   { href: "/", label: "Home" },
   { href: "/volunteer", label: "Volunteer" },
   { href: "/donate", label: "Donate" },
+  { href: "/needs", label: "Items We Need" },
   { href: "/get-help", label: "Get Help" },
   { href: "/contact", label: "Contact" },
 ];

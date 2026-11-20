@@ -1,7 +1,7 @@
 // small pieces used on several staff pages
 
 import Link from "next/link";
-import { labelFor, NEEDS, PAYMENT_METHODS, REQUEST_STATUS } from "../../../lib/options";
+import { labelFor, NEED_LABELS, PAYMENT_METHODS, REQUEST_STATUS } from "../../../lib/options";
 import { fullName } from "../../../lib/staff-data";
 
 type PersonLike = { id: string; first_name?: string | null; last_name?: string | null; email?: string | null } | null | undefined;
@@ -26,7 +26,7 @@ export function PaidWith({ method, source }: { method: string | null; source: st
 }
 
 export function needLabel(need: string): string {
-  return labelFor(NEEDS, need);
+  return labelFor(NEED_LABELS, need);
 }
 
 export function Tribute({ type, name }: { type: string | null; name: string | null }) {
