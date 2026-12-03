@@ -25,4 +25,5 @@ Thumbs.db
 
 # Contracts and client paperwork (contain personal contact info) — keep these off GitHub
 *.pdf
+!docs/handoff-and-staff-guide.pdf
 discord_icon.png
