@@ -92,7 +92,7 @@ export default async function HomePage() {
         {needs && needs.kitchen.length + needs.step.length > 0 && (
           <section className="section" aria-labelledby="needs-heading">
             <h2 id="needs-heading">Items we need right now</h2>
-            <p className="lead">You can also give food, clothes, and supplies. Here is what helps most.</p>
+            <p className="lead">You can also give food and supplies. Here is what helps most.</p>
             <NeedsLists needs={needs} limit={5} />
             <p style={{ marginTop: "1.5rem" }}>
               <Link className="button" href="/needs">

@@ -20,7 +20,7 @@ export default async function NeedsPage() {
       <div className="container">
         <h1>Items we need</h1>
         <p className="lead">
-          Besides money, you can help by giving food, clothes, and supplies. These are the items the Soup Kitchen and STEP need most right now.
+          Besides money, you can help by giving food and supplies. These are the items the Soup Kitchen and STEP need most right now.
         </p>
         <div className="note">
           <p>

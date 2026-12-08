@@ -38,7 +38,7 @@ export default function DonatePage() {
                 <a href="#give">Already sent us the form? Skip to giving online</a>
               </p>
               <p>
-                <Link href="/needs">Would you rather give food, clothes, or supplies? See the items we need</Link>
+                <Link href="/needs">Would you rather give food or supplies? See the items we need</Link>
               </p>
             </>
           }
