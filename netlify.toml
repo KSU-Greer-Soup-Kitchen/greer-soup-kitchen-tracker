@@ -1,0 +1,13 @@
+# The Next.js app lives in web/, so Netlify builds from there.
+# Netlify detects Next.js and adds its Next.js runtime automatically,
+# which turns the .next output into pages, API routes and middleware.
+[build]
+  base    = "web"
+  # Install from the lockfile first so the build works even when dependencies
+  # have not been installed beforehand.
+  command = "npm ci && npm run build"
+  publish = ".next"   # relative to the base directory
+
+[build.environment]
+  # Next.js 16 needs Node 20.9+; the project is developed on Node 22.
+  NODE_VERSION = "22"
